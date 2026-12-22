@@ -81,6 +81,37 @@
       <svg id="target" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="6 by 6 Kalibr AprilGrid target"></svg>
       <div class="pixel-status" id="pixel-status"></div>
     </section>
+
+    <aside class="recording-guide" aria-labelledby="recording-guide-title">
+      <div class="recording-content">
+        <h2 id="recording-guide-title">Recording guides</h2>
+        <div class="stopwatch">
+          <div>
+            <div class="stopwatch-label" id="stopwatch-label">Elapsed time</div>
+            <div id="elapsed-time" role="timer" aria-labelledby="stopwatch-label">00:00</div>
+          </div>
+          <button id="reset-stopwatch" type="button">Reset timer</button>
+        </div>
+        <div class="recording-steps">
+          <section>
+            <h3>Camera intrinsics <span>60–90 s</span></h3>
+            <p>
+              Keep the screen fixed. Move the phone slowly and pause briefly at different poses.
+              Place the grid in the center, near each edge, and near the corners of the image.
+              Vary distance and tilt so you get sharp frames from several angles.
+            </p>
+          </section>
+          <section>
+            <h3>Camera–IMU calibration <span>1–2 min</span></h3>
+            <p>
+              Record camera and IMU together. Hold still for a few seconds at the start and end.
+              In between, mix smooth pitch, yaw, and short rolls with left/right, up/down, and forward/back motion.
+              Speed up and slow down gently while keeping the grid in view.
+            </p>
+          </section>
+        </div>
+      </div>
+    </aside>
   </main>
 </body>
 </html>

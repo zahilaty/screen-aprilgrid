@@ -47,6 +47,13 @@ async function main() {
     await window.getByLabel("Active screen width (mm)", { exact: true }).fill("600");
     await window.getByText("Estimated from display", { exact: true }).waitFor();
     assert.equal(await window.getByRole("button", { name: "Save YAML", exact: true }).isDisabled(), false);
+
+    const guide = window.getByRole("complementary", { name: "Recording guides" });
+    assert.equal(await guide.isVisible(), false);
+    await window.getByRole("button", { name: "Fullscreen", exact: true }).click();
+    await guide.waitFor();
+    await window.evaluate(() => document.exitFullscreen());
+    await guide.waitFor({ state: "hidden" });
   } finally {
     await electronApp.close();
   }

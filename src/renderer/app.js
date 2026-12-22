@@ -22,6 +22,8 @@
   const metricGrid = document.getElementById("metric-grid");
   const metricSource = document.getElementById("metric-source");
   const pixelStatus = document.getElementById("pixel-status");
+  const elapsedTime = document.getElementById("elapsed-time");
+  const resetStopwatchButton = document.getElementById("reset-stopwatch");
 
   let fullscreenActive = false;
   let nativeWidthIsAutomatic = true;
@@ -29,6 +31,8 @@
   let currentDisplaySignature = null;
   let lastFullscreenSnapshot = null;
   let exportLayout = null;
+  let stopwatchStart = 0;
+  let stopwatchInterval;
 
   function inputNumber(input) {
     return core.asPositiveNumber(input.value);
@@ -176,9 +180,28 @@
     downloadInBrowser(yaml, spec.yamlFileName);
   }
 
+  function updateStopwatch() {
+    const elapsedSeconds = Math.floor((performance.now() - stopwatchStart) / 1000);
+    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+    const seconds = String(elapsedSeconds % 60).padStart(2, "0");
+    const time = `${minutes}:${seconds}`;
+    if (elapsedTime.textContent !== time) {
+      elapsedTime.textContent = time;
+    }
+  }
+
+  function resetStopwatch() {
+    stopwatchStart = performance.now();
+    updateStopwatch();
+  }
+
   function applyFullscreenState(enabled) {
     if (enabled && !fullscreenActive) {
       invalidateFullscreenSnapshot();
+      resetStopwatch();
+      stopwatchInterval = window.setInterval(updateStopwatch, 250);
+    } else if (!enabled) {
+      window.clearInterval(stopwatchInterval);
     }
     fullscreenActive = enabled;
     document.body.classList.toggle("target-only", enabled);
@@ -259,6 +282,7 @@
   fullscreenButton.addEventListener("click", () => {
     toggleFullscreen().catch((error) => console.error("Unable to change fullscreen state", error));
   });
+  resetStopwatchButton.addEventListener("click", resetStopwatch);
   window.addEventListener("resize", () => {
     if (!desktop) {
       applyDisplayInfo(browserDisplayInfo());

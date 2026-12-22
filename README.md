@@ -2,9 +2,13 @@
 
 [![Build](https://github.com/hcc126/screen-aprilgrid/actions/workflows/screen-aprilgrid-build.yml/badge.svg)](https://github.com/hcc126/screen-aprilgrid/actions/workflows/screen-aprilgrid-build.yml)
 
+Forked from [hcc126/screen-aprilgrid](https://github.com/hcc126/screen-aprilgrid).
+This fork adds English menus, fullscreen guides for recording camera intrinsics
+and camera–IMU calibration, and a stopwatch.
+
 [Chinese documentation](README_zh.md)
 
-![Screen AprilGrid running in Electron](docs/screenshots/screen-aprilgrid.png)
+![Screen AprilGrid with the English calibration menu](docs/screenshots/screen-aprilgrid.png)
 
 Screen AprilGrid is a cross-platform Electron application that displays a
 pixel-aligned `6 x 6` AprilGrid. It uses AprilTag `36h11` IDs 0 through 35 with
@@ -45,6 +49,10 @@ active display width and switch to fullscreen. Measure the outer black edge of
 any displayed tag with a ruler or caliper, enter the measurement, and save the
 Kalibr target YAML. A measured tag size takes precedence over the size estimated
 from display width and current display-mode pixels.
+
+Fullscreen shows the two recording guides alongside the grid. The stopwatch
+starts when you enter fullscreen. Click **Reset timer** when you start each
+recording.
 
 | Target specification | Complete tag | Black border | Tag order | Detector |
 | --- | --- | --- | --- | --- |

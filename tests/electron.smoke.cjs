@@ -66,7 +66,6 @@ async function main() {
     assert.equal(await window.locator("#target").getAttribute("data-specification"), "kalibr36h11");
 
     await window.locator("#screen-width-mm").fill("600");
-    const windowTagPixels = Number(await window.locator("#tag-pixels").inputValue());
 
     if (process.env.APRILGRID_UI_SCREENSHOT_PATH) {
       await electronApp.evaluate(async ({ BrowserWindow }) => {
@@ -75,16 +74,23 @@ async function main() {
           await new Promise((resolve) => window.once("show", resolve));
         }
       });
+      const measuredTag = window.getByLabel("Measured tag edge (mm)", { exact: true });
+      await measuredTag.fill("25");
+      await measuredTag.blur();
       await window.screenshot({
         path: process.env.APRILGRID_UI_SCREENSHOT_PATH,
         animations: "disabled"
       });
+      await measuredTag.clear();
     }
 
     await window.getByRole("button", { name: "Fullscreen", exact: true }).click();
     await window.locator("body.target-only").waitFor();
     assert.equal(await window.locator("#fullscreen").getAttribute("aria-pressed"), "true");
     assert.equal(await isApplicationWindowFullscreen(electronApp), true);
+    const guide = window.getByRole("complementary", { name: "Recording guides" });
+    await guide.getByRole("heading", { name: "Camera intrinsics 60–90 s" }).waitFor();
+    await guide.getByRole("heading", { name: "Camera–IMU calibration 1–2 min" }).waitFor();
 
     // Native geometry and keyboard handling require a real desktop window manager.
     if (!verifyDesktopWindowBehavior) {
@@ -99,7 +105,15 @@ async function main() {
       window.requestAnimationFrame(() => window.requestAnimationFrame(resolve));
     }));
     const fullscreenTagPixels = Number(await window.locator("#tag-pixels").inputValue());
-    assert.ok(fullscreenTagPixels >= windowTagPixels);
+    const targetBounds = await window.locator("#target").boundingBox();
+    const workspaceBounds = await window.locator("#workspace").boundingBox();
+    const guideBounds = await guide.boundingBox();
+    assert.ok(targetBounds.width <= workspaceBounds.width);
+    assert.ok(targetBounds.height <= workspaceBounds.height);
+    assert.ok(
+      targetBounds.x + targetBounds.width <= guideBounds.x
+      || targetBounds.y + targetBounds.height <= guideBounds.y
+    );
 
     if (process.env.APRILGRID_SCREENSHOT_PATH) {
       await window.screenshot({
@@ -108,9 +122,19 @@ async function main() {
       });
     }
 
-    await window.keyboard.press("Escape");
+    await window.waitForFunction(() => document.getElementById("elapsed-time").textContent !== "00:00");
+    await guide.getByRole("button", { name: "Reset timer" }).click();
+    assert.equal(await guide.getByRole("timer").textContent(), "00:00");
+
+    // Route Escape through Electron's native keyboard handling.
+    await electronApp.evaluate(({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      window.webContents.sendInputEvent({ type: "keyDown", keyCode: "Escape" });
+      window.webContents.sendInputEvent({ type: "keyUp", keyCode: "Escape" });
+    });
     await window.locator("body:not(.target-only)").waitFor();
     assert.equal(await isApplicationWindowFullscreen(electronApp), false);
+    assert.equal(await guide.isVisible(), false);
     await window.getByText("Last fullscreen", { exact: true }).waitFor();
     assert.match(
       await window.locator("#metric-tag").textContent(),
